@@ -1,23 +1,15 @@
 #!/bin/sh
+set -eu
 
-# Set timezone
-if [ -z "${TIMEZONE}" ]
-then
-    export TIMEZONE="Etc/GMT"
-else
-    echo "TIMEZONE is ${TIMEZONE}"
-fi
-cp /usr/share/zoneinfo/${TIMEZONE} /etc/localtime
+# 非rootでは /etc/localtime を書き換えられないため、TZ で指定する
+export TZ="${TIMEZONE:-Etc/GMT}"
+export PROXY_URL="${PROXY_URL:-http://checkip.amazonaws.com}"
 
-# replace PROXY_URL
-if [ -z "${PROXY_URL}" ]
-then
-    export PROXY_URL="http://checkip.amazonaws.com"
-else
-    echo "PROXY_URL is ${PROXY_URL}"
-fi
+echo "TIMEZONE is ${TZ}"
+echo "PROXY_URL is ${PROXY_URL}"
 
-sed -i -e "s|_REPLACE_URL_|"${PROXY_URL}"|" /etc/nginx/nginx.conf
-cat /etc/nginx/nginx.conf
+# 対象を限定しないと、nginx の変数（$host など）まで置換されてしまう
+# shellcheck disable=SC2016
+envsubst '${PROXY_URL}' < /etc/nginx/nginx.conf.template > /tmp/nginx.conf
 
-nginx -g "daemon off;"
+exec nginx -c /tmp/nginx.conf -g 'daemon off;'

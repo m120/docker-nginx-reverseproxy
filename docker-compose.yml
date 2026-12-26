@@ -1,25 +1,42 @@
-version: '3.7'
-
 services:
   nginx_reverseproxy:
     container_name: nginx_reverseproxy
     hostname: nginx_reverseproxy
-    image: m120/docker-nginx-reverseproxy
+    image: nginx_reverseproxy
+    build: ./nginx
+    environment:
+      PROXY_URL: ${PROXY_URL}
+      TIMEZONE: ${TIMEZONE}
     ports:
       - ${ALLOW_IPADDR}:8080:8080
       - ${ALLOW_IPADDR}:8123:8123
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
   prometheus:
     container_name: nginx_reverseproxy_prometheus
-    image: prom/prometheus
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - ${ALLOW_IPADDR}:9090:9090
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
   nginx-prometheus-exporter:
     container_name: nginx-prometheus-exporter
-    image: nginx/nginx-prometheus-exporter:0.4.2
-    command: -nginx.scrape-uri http://nginx_reverseproxy:8123/
-    restart: always
-
+    image: nginx/nginx-prometheus-exporter:1.5.5@sha256:11200f6b6b38eafa02976ef5b9685ed55e295c4352aa023e404614d37ffb6f90
+    command: --nginx.scrape-uri=http://nginx_reverseproxy:8123/
+    depends_on:
+      nginx_reverseproxy:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
