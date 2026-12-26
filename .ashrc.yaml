@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/awslabs/automated-security-helper/refs/tags/v3.8.1/automated_security_helper/schemas/AshConfig.json
+project_name: docker-nginx-reverseproxy
+global_settings:
+  severity_threshold: MEDIUM
+  suppressions:
+    - path: .github/workflows/ci.yml
+      rule_id: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      reason: actions.lock で実行されるコミットが固定されており、CI の lockfile ジョブで検証しているため
+scanners:
+  # CloudFormation / CDK を使っていないため除外する
+  cfn-nag:
+    enabled: false
+  cfn-lint:
+    enabled: false
+  cfn-guard:
+    enabled: false
+  cdk-nag:
+    enabled: false

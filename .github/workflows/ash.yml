@@ -1,0 +1,26 @@
+name: ASH
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ash:
+    # 再利用ワークフローは actions.lock の対象外なので SHA で固定する
+    uses: awslabs/automated-security-helper/.github/workflows/run-ash-security-scan.yml@2a208bcf79af46ba76e0dc2c19545dd1a6d57190 # v3.8.1
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    with:
+      collect-sarif-report: false
+      install-cfn-nag: false
+      install-cfn-guard: false
