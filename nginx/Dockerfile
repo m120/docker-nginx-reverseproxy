@@ -1,4 +1,4 @@
-FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+FROM nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7
 LABEL org.opencontainers.image.source="https://github.com/m120/docker-nginx-reverseproxy" \
       org.opencontainers.image.licenses="MIT"
 
