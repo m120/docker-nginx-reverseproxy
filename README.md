@@ -73,10 +73,6 @@ docker run --rm -p 127.0.0.1:8080:8080 -e TIMEZONE=Asia/Tokyo -e PROXY_URL=http:
 > gh actions-lock
 > ```
 
-## 📝 To do
-
-- [ ] SSL
-
 ## 📄 License
 
 [MIT](LICENSE)
